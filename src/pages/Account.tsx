@@ -2,7 +2,8 @@ import { useRef, useState, useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Activity } from '../db/db'
 import { getActivities, PRACTICE_OPTIONS } from '../lib/activities'
-import { downloadBackup, importData, summarise } from '../lib/backup'
+import { downloadBackup, importData, summarise, currentStats, snapshotCurrent } from '../lib/backup'
+import { daysSinceBackup } from '../lib/backupReminder'
 import { Shell } from '../components/layout/Shell'
 import { AccountSection } from '../components/auth/AccountSection'
 import { AccentPicker } from '../components/AccentPicker'
@@ -44,7 +45,7 @@ export function Account() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [backupMsg, setBackupMsg] = useState<string | null>(null)
   const [backupErr, setBackupErr] = useState<string | null>(null)
-  const [pending, setPending] = useState<{ json: string; rows: number; exportedAt?: string } | null>(null)
+  const [pending, setPending] = useState<{ json: string; rows: number; exportedAt?: string; currentRows: number } | null>(null)
   const [restoring, setRestoring] = useState(false)
 
   async function handleExport() {
@@ -59,7 +60,8 @@ export function Account() {
     try {
       const json = await file.text()
       const { rows, exportedAt } = summarise(json)
-      setPending({ json, rows, exportedAt })
+      const cur = await currentStats()
+      setPending({ json, rows, exportedAt, currentRows: cur.rows })
     } catch (e) {
       setBackupErr(e instanceof Error ? e.message : 'Could not read that file.')
     }
@@ -70,10 +72,11 @@ export function Account() {
     if (!pending) return
     setRestoring(true); setBackupErr(null)
     try {
+      const saved = await snapshotCurrent()
       const { rows } = await importData(pending.json)
-      setBackupMsg(`Restored ${rows} records, reloading…`)
+      setBackupMsg(`${saved ? 'Saved a copy of your current studio first, then restored' : 'Restored'} ${rows} records, reloading…`)
       setPending(null)
-      window.setTimeout(() => window.location.reload(), 700)
+      window.setTimeout(() => window.location.reload(), 900)
     } catch (e) {
       setBackupErr(e instanceof Error ? e.message : 'Restore failed.')
       setRestoring(false)
@@ -98,12 +101,14 @@ export function Account() {
   }
 
   async function resetAll() {
-    await db.projects.clear()
-    await db.opportunities.clear()
-    await db.works.clear()
-    await db.books.clear()
-    await db.releases.clear()
-    await db.dayLogs.clear()
+    // Clear every content table (keep the studio itself and its boards). The old version
+    // cleared only six tables, leaving invoices, contacts, events, press, texts and to-dos behind.
+    await db.transaction('rw', db.tables, async () => {
+      await Promise.all([
+        db.projects, db.opportunities, db.works, db.books, db.releases, db.dayLogs,
+        db.todos, db.pressEntries, db.eventEntries, db.contacts, db.contactLists, db.texts, db.invoices,
+      ].map(t => t.clear()))
+    })
     setConfirmReset(false)
   }
 
@@ -198,8 +203,11 @@ export function Account() {
       </Section>
 
       <Section title="Backup">
-        <p style={{ fontSize: 12, color: 'var(--wa-muted)', lineHeight: 1.6, marginBottom: 18 }}>
-          Export a backup to keep your own copy, or to move your studio to another browser or computer. Importing replaces everything here.
+        <p style={{ fontSize: 12, color: 'var(--wa-muted)', lineHeight: 1.6, marginBottom: 10 }}>
+          Export a backup to keep your own copy, or to move your studio to another browser or computer. Importing replaces everything here; a copy of your current studio is saved first.
+        </p>
+        <p style={{ fontSize: 11, color: 'var(--wa-text-2)', marginBottom: 18 }}>
+          Last backup: {(() => { const s = daysSinceBackup(); return s === null ? 'never' : s === 0 ? 'today' : s === 1 ? 'yesterday' : `${s} days ago` })()}.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
           <button onClick={() => void handleExport()} style={{ background: 'var(--wa-black)', borderRadius: 8, border: 'none', padding: '8px 16px', fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#FFFFFF', cursor: 'pointer' }}>
@@ -214,6 +222,9 @@ export function Account() {
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: '#FFFBE6', borderRadius: 10, padding: '12px 16px', marginBottom: 10 }}>
             <span style={{ fontSize: 11, color: 'var(--wa-text-2)' }}>
               Restore {pending.rows} records{pending.exportedAt ? ` · ${pending.exportedAt.slice(0, 10)}` : ''} — replaces current data
+              {pending.currentRows > 0 && pending.rows < pending.currentRows && (
+                <><br /><strong style={{ color: '#B7791F' }}>This file has fewer records than your studio now ({pending.rows} vs {pending.currentRows}).</strong></>
+              )}
             </span>
             <div style={{ display: 'flex', gap: 10 }}>
               <button disabled={restoring} onClick={() => void handleRestore()} style={{ background: '#E05252', borderRadius: 8, border: 'none', padding: '6px 14px', fontSize: 10, fontWeight: 600, color: '#FFFFFF', cursor: 'pointer', opacity: restoring ? 0.5 : 1 }}>

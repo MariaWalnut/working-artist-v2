@@ -5,6 +5,7 @@ import { demoField } from '../../lib/mode'
 import { applyAccent } from '../../lib/accent'
 import { GuidedTour } from '../GuidedTour'
 import { WaitlistBar } from '../WaitlistBar'
+import { BackupReminder } from '../BackupReminder'
 import { PracticeName } from '../Practice'
 
 const NAV = [
@@ -39,6 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-[1280px] flex-col px-5 pb-16 pt-6 sm:px-9 sm:pt-8">
       <WaitlistBar />
+      {!demoField && <BackupReminder />}
       {/* Top bar */}
       <header className="mb-8 flex items-center justify-between lg:items-baseline">
         <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap' }}>

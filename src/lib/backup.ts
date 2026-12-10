@@ -1,5 +1,6 @@
 import { db, type AppDB } from '../db/db'
 import { migrateLegacyWorks, movePressToEntries, normalizePressDates } from './works'
+import { studioDbName } from './mode'
 
 // A portable backup of the whole local database. Because the app is local-first
 // (data lives only in this browser), this is how data moves between browsers,
@@ -39,6 +40,13 @@ export function summarise(json: string): { rows: number; exportedAt?: string } {
   return { rows, exportedAt: dump.exportedAt }
 }
 
+// How many records are in the studio right now — used to warn before a restore replaces them.
+export async function currentStats(from: AppDB = db): Promise<{ rows: number }> {
+  let rows = 0
+  for (const t of from.tables) rows += await t.count()
+  return { rows }
+}
+
 export async function importData(json: string): Promise<{ rows: number }> {
   const dump = JSON.parse(json) as Dump
   if (dump?.format !== FORMAT || !dump.tables) throw new Error('Not a Working Artist backup file.')
@@ -59,16 +67,56 @@ export async function importData(json: string): Promise<{ rows: number }> {
   return { rows }
 }
 
-export async function downloadBackup(): Promise<void> {
-  const json = await exportData()
-  const stamp = new Date().toISOString().slice(0, 10)
+function triggerDownload(json: string, filename: string): void {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-  a.download = `working-artist-backup-${stamp}.json`
+  a.download = filename
   document.body.appendChild(a)
   a.click()
   setTimeout(() => {
     URL.revokeObjectURL(a.href)
     a.remove()
   }, 1000)
+}
+
+// A file name that won't collide when more than one backup is made on the same day.
+function fileStamp(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`
+}
+
+export async function downloadBackup(): Promise<void> {
+  const json = await exportData()
+  triggerDownload(json, `working-artist-backup-${fileStamp()}.json`)
+  markBackedUp()
+}
+
+// Save a copy of the studio as it is now, before a restore replaces it. Returns false
+// (and saves nothing) when there is nothing to lose.
+export async function snapshotCurrent(): Promise<boolean> {
+  const { rows } = await currentStats()
+  if (rows === 0) return false
+  const json = await exportData()
+  triggerDownload(json, `working-artist-before-restore-${fileStamp()}.json`)
+  return true
+}
+
+// When the studio was last backed up, kept per studio so demos and separate accounts don't mix.
+const LAST_BACKUP_KEY = `wa-last-backup:${studioDbName}`
+
+export function lastBackupAt(): number | null {
+  try {
+    const v = localStorage.getItem(LAST_BACKUP_KEY)
+    return v ? Number(v) || null : null
+  } catch {
+    return null
+  }
+}
+
+export function markBackedUp(when: number = Date.now()): void {
+  try {
+    localStorage.setItem(LAST_BACKUP_KEY, String(when))
+  } catch {
+    /* private mode: a missed timestamp only means an extra reminder */
+  }
 }
