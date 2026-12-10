@@ -3,8 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F5F5F5" />
+    <meta name="description" content="A calm studio companion for independent artists. Your projects, works, finances and submissions, kept on your own device." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Working Artist" />
     <script>
       try {
         var t = localStorage.getItem('wa-theme')
@@ -12,7 +19,7 @@
         document.documentElement.dataset.theme = t
       } catch (e) {}
     </script>
-    <title>working-artist-v2</title>
+    <title>Working Artist</title>
   </head>
   <body>
     <div id="root"></div>
