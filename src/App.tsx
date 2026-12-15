@@ -5,6 +5,7 @@ import { db } from './db/db'
 import { demoField, userId } from './lib/mode'
 import { needsPassword } from './lib/supabase'
 import { demoOutdated, seedDemo } from './lib/demoSeed'
+import { reportError } from './lib/errorLog'
 import { AuthScreens } from './components/auth/AuthScreens'
 import { Projects } from './pages/Projects'
 import { Opportunities } from './pages/Opportunities'
@@ -132,7 +133,7 @@ function AppRoutes() {
 class PageErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null; where: string }> {
   state = { error: null as Error | null, where: '' }
   static getDerivedStateFromError(error: Error) { return { error, where: location.pathname } }
-  componentDidCatch(error: Error, info: ErrorInfo) { console.error('[Working Artist]', error, info.componentStack) }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error('[Working Artist]', error, info.componentStack); reportError(error, 'render') }
   render() {
     const { error, where } = this.state
     if (!error) return this.props.children

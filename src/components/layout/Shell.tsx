@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useActiveDept } from '../../lib/useDept'
 import { demoField } from '../../lib/mode'
 import { applyAccent } from '../../lib/accent'
+import { useAutoBackup } from '../../lib/autoBackup'
 import { GuidedTour } from '../GuidedTour'
 import { WaitlistBar } from '../WaitlistBar'
 import { BackupReminder } from '../BackupReminder'
@@ -26,6 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const dept = useActiveDept()
   const wordmark = dept?.name?.trim() || 'Working Artist'
   const [menuOpen, setMenuOpen] = useState(false)
+  useAutoBackup(!demoField)
   useEffect(() => applyAccent(dept?.accent), [dept?.accent])
   useEffect(() => setMenuOpen(false), [location.pathname])
   useEffect(() => {
