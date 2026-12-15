@@ -59,6 +59,9 @@ export function Onboarding() {
           style={{ width: '100%', borderRadius: 12, background: 'var(--wa-black)', color: '#FFFFFF', padding: '13px', fontSize: 13, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', border: 'none', cursor: 'pointer', opacity: saving ? 0.5 : 1 }}>
           Get started
         </button>
+        <p style={{ fontSize: 12, color: 'var(--wa-muted)', textAlign: 'center', lineHeight: 1.6, margin: '20px 0 0' }}>
+          Everything you add is saved on this device, private to you. Keep a backup from Account so it's always safe.
+        </p>
       </div>
     </div>
   )

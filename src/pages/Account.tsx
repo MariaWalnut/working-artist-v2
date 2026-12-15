@@ -4,6 +4,8 @@ import { db, type Activity } from '../db/db'
 import { getActivities, PRACTICE_OPTIONS } from '../lib/activities'
 import { downloadBackup, importData, summarise, currentStats, snapshotCurrent } from '../lib/backup'
 import { daysSinceBackup } from '../lib/backupReminder'
+import { AutoBackupCard } from '../components/AutoBackupCard'
+import { SUPPORT_EMAIL, supportMailto } from '../lib/support'
 import { Shell } from '../components/layout/Shell'
 import { AccountSection } from '../components/auth/AccountSection'
 import { AccentPicker } from '../components/AccentPicker'
@@ -203,6 +205,9 @@ export function Account() {
       </Section>
 
       <Section title="Backup">
+        <AutoBackupCard />
+        <div style={{ height: 1, background: 'var(--wa-line)', margin: '18px 0' }} />
+        <p style={{ fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--wa-muted)', fontWeight: 600, margin: '0 0 8px' }}>Manual backup</p>
         <p style={{ fontSize: 12, color: 'var(--wa-muted)', lineHeight: 1.6, marginBottom: 10 }}>
           Export a backup to keep your own copy, or to move your studio to another browser or computer. Importing replaces everything here; a copy of your current studio is saved first.
         </p>
@@ -246,6 +251,12 @@ export function Account() {
           </div>
         </Section>
       )}
+
+      <Section title="Help">
+        <p style={{ fontSize: 13, color: 'var(--wa-text)', lineHeight: 1.6, margin: 0 }}>
+          Questions, or something not working? Email <a href={supportMailto('Working Artist — help')} style={{ color: 'var(--wa-ink)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
+        </p>
+      </Section>
 
       <Section title="About">
         <Field label="Version"><span style={{ fontSize: 13, color: 'var(--wa-muted)' }}>Working Artist v2</span></Field>

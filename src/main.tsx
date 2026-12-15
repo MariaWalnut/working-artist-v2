@@ -2,7 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './lib/theme'
+import { startErrorLog } from './lib/errorLog'
 import App from './App.tsx'
+
+startErrorLog()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

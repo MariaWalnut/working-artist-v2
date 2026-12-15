@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase, needsPassword } from '../../lib/supabase'
+import { SUPPORT_EMAIL, supportMailto } from '../../lib/support'
 
 const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', borderRadius: 10, border: '1px solid var(--wa-line)', background: 'var(--wa-fill)', padding: '11px 14px', fontSize: 13, color: 'var(--wa-ink)', outline: 'none', fontFamily: 'inherit' }
 const btn: React.CSSProperties = { width: '100%', background: 'var(--accent)', border: 'none', borderRadius: 10, padding: '13px 16px', fontSize: 10, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#111111', cursor: 'pointer', fontFamily: 'inherit' }
@@ -14,6 +15,9 @@ function Frame({ children, below }: { children: ReactNode; below?: ReactNode }) 
         <p style={{ fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--wa-muted)', textAlign: 'center', margin: '10px 0 28px' }}>By invitation during testing</p>
         <div style={{ background: 'var(--wa-surface)', borderRadius: 20, padding: 28 }}>{children}</div>
         {below}
+        <p style={{ fontSize: 11, color: 'var(--wa-muted)', textAlign: 'center', margin: '24px 0 0', lineHeight: 1.6 }}>
+          Trouble signing in? <a href={supportMailto('Working Artist — sign-in help')} style={{ color: 'var(--wa-text-2)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>
+        </p>
       </div>
     </div>
   )

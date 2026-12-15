@@ -5,6 +5,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 export const SUPABASE_REF = 'ibururqeyzgvddbtrgad'
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? `https://${SUPABASE_REF}.supabase.co`
 const key = (import.meta.env.VITE_SUPABASE_KEY as string | undefined) ?? 'sb_publishable_uIEfLevKCGUUi5eQKJAseA_jmgMl3GN'
+// The public browser key, also used by the error-logging endpoint.
+export const SUPABASE_PUBLISHABLE_KEY = key
 
 // Invite and password-reset emails land back here with a `type` in the address.
 // Read it before the client consumes and clears the hash.
